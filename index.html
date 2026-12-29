@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>Sous le trait · Relire une colonne</title>
+  <link rel="icon" href="marque.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="papier.css">
+  <script defer src="exemples.js"></script>
+  <script defer src="calcul.js"></script>
+  <script defer src="fiche.js"></script>
+  <script defer src="plume.js"></script>
+  <script defer src="carnet.js"></script>
+</head>
+<body>
+  <noscript>Activez JavaScript pour comparer les lectures sur cet appareil. Enable JavaScript to compare the readings on this device.</noscript>
+  <svg class="symbols" aria-hidden="true" width="0" height="0">
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M2 19V5h7l2 2h9v3M2 19l3-9h17l-3 9Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.4c-1 .6-1.6 1.2-1.6 2.3M12 17h.01"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 15.8 15.7 4.2a2 2 0 0 1 3 0l1.1 1.1a2 2 0 0 1 0 3L8.2 20 3 21Zm9.7-9.6 4.1 4.1"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 14v6h18v-6m-9 1V3m-5 7 5 5 5-5"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5ZM14 2v6h5m-10 4h6m-6 5h6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M3 9h11a6 6 0 0 1 0 12h-4M8 4 3 9l5 5"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M5 3h15v17H5Zm-2 4h4m-4 5h4m-4 5h4m4-9h5m-5 4h5m-5 4h5"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="width bar">
+      <div class="brand">
+        <img src="marque.svg" width="49" height="49" alt="">
+        <div><strong>Sous le trait</strong><span data-en="Double-entry check">Relecture de registres</span></div>
+      </div>
+      <div class="actions">
+        <button id="new" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg><span data-en="New column">Nouvelle colonne</span></button>
+        <button id="open" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg><span data-en="Open">Ouvrir</span></button>
+        <input type="file" accept=".json,application/json" hidden id="file" tabindex="-1">
+        <button id="help" class="btn quiet"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-en="Help">Aide</span></button>
+        <button id="locale" class="btn quiet" lang="en" aria-label="English">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="width" id="work">
+    <section class="sheet" aria-labelledby="title">
+      <div class="sheet-head">
+        <div class="case">
+          <button id="samples" class="link"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg><span data-en="Examples">Exemples</span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <span class="case-info" id="origin"></span>
+          <button id="quick" class="link" data-en="View copies">Voir les copies</button>
+        </div>
+        <div class="title-row">
+          <h1 id="title" tabindex="-1"></h1>
+          <button id="edit" class="btn quiet"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span data-en="Edit">Modifier</span></button>
+        </div>
+        <p id="instructions" data-en="Compare both copies with the written total. Pick a row to check it against the original.">Comparez les deux copies au total écrit. Choisissez une ligne pour la vérifier sur l’original.</p>
+      </div>
+      <table id="ledger" role="table">
+        <caption class="sr" data-en="Copies A and B, then the result for each row">Copies A et B puis résultat par ligne</caption>
+        <colgroup><col class="number"><col class="ref"><col class="value"><col class="value"><col></colgroup>
+        <thead>
+          <tr><th scope="col" data-en="No.">N°</th><th scope="col" data-en="Label">Repère</th>
+            <th scope="col"><span class="wide" data-en="Copy ">Copie </span>A</th>
+            <th scope="col"><span class="wide" data-en="Copy ">Copie </span>B</th>
+            <th scope="col" data-en="Check">Contrôle</th>
+          </tr>
+        </thead>
+        <tbody id="lines"></tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="2" data-en="Sums">Sommes</th><td id="sumA"></td><td id="sumB"></td><td id="difference"></td></tr>
+        </tfoot>
+      </table>
+      <div class="footline">
+        <span id="progress"></span>
+        <button type="button" class="link" id="meaning" data-en="Reading the marks">Lire les mentions</button>
+      </div>
+    </section>
+
+    <aside id="side" aria-labelledby="result">
+      <section id="summary">
+        <div class="written"><span data-en="Written total">Total du registre</span><strong id="target"></strong></div>
+        <h2 id="result" tabindex="-1"></h2>
+        <p id="explain"></p>
+        <button id="proof" class="link"></button>
+      </section>
+      <section id="review" aria-labelledby="check">
+        <div class="row-head">
+          <h2 id="check"></h2>
+          <div>
+            <button class="small-icon" id="previous"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+            <button class="small-icon" id="next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+        <label for="choose" class="sr" data-en="Row to check">Ligne à relire</label>
+        <div class="choose"><select id="choose" autocomplete="off"></select><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></div>
+        <div id="strip"></div>
+        <p id="context"></p>
+        <fieldset id="decision">
+          <legend data-en="What do you read on the original?">Que lisez-vous sur l’original ?</legend>
+          <div id="picks"></div>
+        </fieldset>
+        <div class="correction">
+          <button class="link" id="other" data-en="Another value">Autre valeur</button>
+          <button class="link" id="unmark" data-en="Remove check">Retirer la relecture</button>
+        </div>
+        <div id="move">
+          <button class="link" id="undo"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span data-en="Undo">Annuler</span></button>
+          <button class="link" id="suggest"></button>
+        </div>
+      </section>
+      <div class="filing">
+        <button class="btn" id="save"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span data-en="Save a copy">Enregistrer</span></button>
+        <button class="btn" id="export"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg><span data-en="Export">Exporter</span></button>
+      </div>
+      <button id="jump" class="link" data-en="Find this row in both copies">Voir cette ligne dans les copies</button>
+      <p id="message" role="status" aria-atomic="true"></p>
+      <p class="local" data-en="No automatic saving. Save a copy before you leave.">Aucune sauvegarde automatique. Gardez une copie avant de partir.</p>
+    </aside>
+  </main>
+  <div role="status" aria-atomic="true" id="announce" class="sr"></div>
+  <footer class="width bottom"><b>PliQuartz</b><span data-en="Calculated on this device. The total can be wrong too.">Calcul sur cet appareil. Le total peut aussi être faux.</span></footer>
+
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="form" autocomplete="off" spellcheck="false" novalidate>
+      <div class="dialog-head">
+        <h2 id="editTitle"></h2>
+        <button class="small-icon" type="button" id="closeEdit"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="intro" data-en="Keep the original order. Type one number per line or paste both spreadsheet columns together into A.">Gardez l’ordre de la feuille. Tapez un nombre par ligne ou collez les deux colonnes du tableur ensemble dans A.</p>
+      <div class="meta">
+        <label><span data-en="Title (optional)">Titre (facultatif)</span><input type="text" id="input-title" dir="auto"></label>
+        <label><span data-en="Written total">Total du registre</span><input type="text" inputmode="decimal" id="input-total" aria-describedby="precision"></label>
+      </div>
+      <p id="precision" data-en="Use the same units throughout. Zero or positive numbers, up to 2 decimal places. No thousands separators.">Même unité partout. Zéro ou nombres positifs, jusqu’à 2 décimales. Aucun séparateur de milliers.</p>
+      <div class="columns" id="columns">
+        <label for="input-a"><span><span id="headA" data-en="Copy A">Copie A</span> <small id="count-a"></small></span>
+          <textarea id="input-a" wrap="off" autocapitalize="off" rows="9"></textarea></label>
+        <label for="input-b" id="bBox"><span><span data-en="Copy B">Copie B</span> <small id="count-b"></small></span>
+          <textarea id="input-b" wrap="off" autocapitalize="off" rows="9"></textarea></label>
+        <label for="input-label" id="labelBox"><span><span data-en="Labels (optional)">Repères (facultatifs)</span> <small id="count-label"></small></span>
+          <textarea id="input-label" wrap="off" rows="9"></textarea></label>
+      </div>
+      <div id="tabular" hidden>
+        <p id="recognized" role="status"></p>
+        <button type="button" class="link" id="split" data-en="Separate columns">Séparer les colonnes</button>
+      </div>
+      <p id="blockHelp" data-en="1 to 100 rows. No headings or totals in A or B. If pasting 3 tab-separated columns, put labels first, then A and B.">De 1 à 100 lignes. Sans en-tête ni total dans A et B. Pour coller trois colonnes séparées par des tabulations, placez les repères avant A et B.</p>
+      <p id="editError" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn quiet" id="cancelEdit" data-en="Cancel">Annuler</button>
+        <button type="submit" class="btn primary"><span data-en="Compare">Comparer</span><svg class="icon" aria-hidden="true"><use href="#i-go"/></svg></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="box" aria-labelledby="boxTitle">
+    <div class="dialog-head">
+      <h2 id="boxTitle" tabindex="-1"></h2>
+      <button class="small-icon" type="button" id="closeBox"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="body"></div>
+    <div class="dialog-actions" id="answers"></div>
+  </dialog>
+</body>
+</html>
